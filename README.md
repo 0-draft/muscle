@@ -15,16 +15,16 @@ A personal log, built for one lifter, not as a product. Issues and PRs from othe
 
 ## Evidence grades
 
-Each claim is judged like a lift on the platform: three referee lights, white for a good lift, red for no lift. The number of white lights is the grade, and red lights carry a slash, so it never depends on colour alone. Plate colours are kept for what they mean in a gym: load.
+Each claim gets a weight plate. The heavier the plate, the stronger the evidence. The letter and the size carry the grade too, so it never depends on colour alone. The home page loads all of them on one bar and asks you which popular beliefs hold up.
 
-| Grade | Lights | Meaning |
+| Grade | Plate | Meaning |
 | --- | --- | --- |
-| A | ⚪⚪⚪ | Several meta-analyses or systematic reviews agree |
-| B | ⚪⚪🔴 | One meta-analysis, or several RCTs |
-| C | ⚪🔴🔴 | A few RCTs or observational studies only |
-| D | 🔴🔴🔴 | Expert opinion or reasoning from mechanisms |
+| A | Red | Several meta-analyses or systematic reviews agree |
+| B | Blue | One meta-analysis, or several RCTs |
+| C | Yellow | A few RCTs or observational studies only |
+| D | Green | Expert opinion or reasoning from mechanisms |
 
-Evidence from untrained people only loses one white light when applied to trained lifters.
+Evidence from untrained people only drops one grade when applied to trained lifters.
 
 ## Using it
 

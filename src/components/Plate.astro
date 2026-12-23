@@ -1,0 +1,8 @@
+---
+// A grade as a weight plate: the heavier the plate, the stronger the evidence. The letter and
+// the size carry the grade too, so it never depends on colour alone.
+import type { Grade } from '../lib/grades';
+interface Props { grade: Grade; large?: boolean }
+const { grade, large = false } = Astro.props;
+---
+<span class={`plate${large ? ' plate-lg' : ''}`} data-grade={grade}>{grade}</span>

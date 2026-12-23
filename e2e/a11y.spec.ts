@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 const PAGES = ['', 'ja/', 'k/protein/', 'ja/k/retraining/', 'ja/k/appetite/', 'program/', 'ja/program/', 'progress/', 'ja/progress/', 'grades/', 'ja/grades/'];
 
-// The site is dark-only (an arena), but check both system settings so nothing depends on them.
+// The site has one light theme, but check both system settings so nothing depends on them.
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`${scheme} system setting`, () => {
     test.use({ colorScheme: scheme });
@@ -16,6 +16,13 @@ for (const scheme of ['light', 'dark'] as const) {
     }
   });
 }
+
+for (const path of PAGES)
+  test(`/${path} never scrolls sideways`, async ({ page }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
 
 test('nothing marked hidden is visible', async ({ page }) => {
   for (const path of ['', 'ja/program/']) {
