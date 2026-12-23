@@ -3,8 +3,7 @@ import Base from '../layouts/Base.astro';
 import Lights from '../components/Lights.astro';
 import VerdictWall from '../components/VerdictWall.astro';
 import Tally from '../components/Tally.astro';
-import TodayCard from '../components/TodayCard.astro';
-import { GRADES, addCounts, emptyCounts } from '../lib/grades';
+import { GRADES, addCounts, emptyCounts, type Grade } from '../lib/grades';
 import { href, t, type Lang } from '../lib/i18n';
 import { isoDate, knowledgeFor, paperCount } from '../lib/content';
 
@@ -14,26 +13,49 @@ const s = t[lang];
 const AREAS = ['training', 'nutrition', 'recovery', 'adherence'] as const;
 const rows = await knowledgeFor(lang);
 const total = rows.reduce((acc, r) => addCounts(acc, r.counts), emptyCounts());
-const claims = rows.flatMap((r) => r.claims.map((c) => ({ ...c, href: href(lang, `k/${r.slug}/#${c.id}`), topic: r.entry.data.title })));
+const claims = rows.flatMap((r) => r.claims.map((c) => ({ ...c, href: href(lang, `k/${r.slug}/#${c.id}`), slug: r.slug, topic: r.entry.data.title })));
+// Rows for the opening board, by topic and position on its page. The grade is checked, so the
+// build stops if an edit in either language moves a claim.
+const PICKS: [slug: string, index: number, grade: Grade][] = [
+  ['protein', 0, 'A'],
+  ['supplements', 0, 'A'],
+  ['effort-load-rest', 3, 'A'],
+  ['effort-load-rest', 1, 'B'],
+  ['recovery', 2, 'C'],
+  ['supplements', 5, 'D'],
+];
+const board = PICKS.map(([slug, i, grade]) => {
+  const claim = claims.filter((c) => c.slug === slug)[i];
+  if (claim?.grade !== grade) throw new Error(`Home board: claim ${i} in ${lang}/${slug} is not graded ${grade}`);
+  return claim;
+});
+const label = Object.fromEntries(GRADES.map((g) => [g.id, g.label[lang]]));
 const papers = await paperCount(lang);
 ---
 <Base lang={lang}>
   <section class="hero">
     <div class="hero-inner">
-      <div class="hero-lights" aria-hidden="true"><i></i><i></i><i></i></div>
-      <p class="hero-kicker">{s.heroKicker}</p>
-      <h1>{s.heroTitle[0]}<br />{s.heroTitle[1]}</h1>
+      <h1>{s.heroTitle}</h1>
       <p class="lede">{s.heroLede}</p>
-      <dl class="hero-tally">
-        {GRADES.map((g) => (
-          <div>
-            <dt><Lights grade={g.id} size="md" label={s.lightsLabel(g.white)} /><span>{g.label[lang]}</span></dt>
-            <dd>{total[g.id]}</dd>
-          </div>
-        ))}
-      </dl>
-      <TodayCard lang={lang} />
-      <VerdictWall claims={claims} papers={papers} lang={lang} />
+      <table class="score">
+        <thead>
+          <tr><th scope="col">{s.boardCols.evidence}</th><th scope="col">{s.boardCols.claim}</th><th scope="col">{s.boardCols.topic}</th></tr>
+        </thead>
+        <tbody>
+          {board.map((c) => (
+            <tr>
+              <td class="score-grade"><Lights grade={c.grade} size="lg" /><span>{label[c.grade]}</span></td>
+              <th scope="row"><a href={c.href}>{c.text}</a></th>
+              <td class="score-topic">{c.topic}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <VerdictWall claims={claims} lang={lang} />
+      <p class="score-total">
+        <strong>{s.boardTotal(claims.length, papers)}</strong>
+        {GRADES.map((g) => <span><Lights grade={g.id} size="md" /> {g.label[lang]} <b>{total[g.id]}</b></span>)}
+      </p>
     </div>
   </section>
 

@@ -6,8 +6,8 @@ import { GRADES, type Claim } from '../lib/grades';
 import { t, type Lang } from '../lib/i18n';
 
 type Loaded = Claim & { href: string; topic: string };
-interface Props { claims: Loaded[]; papers: number; lang: Lang }
-const { claims, papers, lang } = Astro.props;
+interface Props { claims: Loaded[]; lang: Lang }
+const { claims, lang } = Astro.props;
 const s = t[lang];
 const order = GRADES.map((g) => g.id);
 const sorted = [...claims].sort((a, b) => order.indexOf(a.grade) - order.indexOf(b.grade));
@@ -16,7 +16,7 @@ const label = Object.fromEntries(GRADES.map((g) => [g.id, g.label[lang]]));
 <figure class="wall" data-wall>
   <figcaption>
     <span class="wall-title">{s.wallTitle}</span>
-    <span class="wall-cap">{s.wallCaption(claims.length, papers)}</span>
+    <span class="wall-cap">{s.wallCaption}</span>
   </figcaption>
   <ol class="wall-grid">
     {sorted.map((c, i) => (
