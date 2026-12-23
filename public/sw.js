@@ -1,6 +1,6 @@
 // Network first with a short timeout, cache fallback: current when online, and it still opens
 // quickly on the weak signal of a basement gym.
-const CACHE = 'muscle-v2';
+const CACHE = 'muscle-v3';
 const TIMEOUT_MS = 3000;
 // Hashed /_astro/ files change on every deploy; keep the cache from growing forever.
 const MAX_ENTRIES = 120;

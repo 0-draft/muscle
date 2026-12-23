@@ -4,7 +4,7 @@
   "start_url": "./program/",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a0a0b",
-  "theme_color": "#0a0a0b",
+  "background_color": "#dfe5e8",
+  "theme_color": "#dfe5e8",
   "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

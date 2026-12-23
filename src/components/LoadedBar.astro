@@ -1,0 +1,78 @@
+---
+// The home page's opening: a question, two buttons, and a bar loaded with every claim in the
+// notes. Answering lifts the plate that settles it; any plate can be pulled by hand.
+import Plate from './Plate.astro';
+import { GRADES, type Claim, type Counts } from '../lib/grades';
+import { SHAPES, WIDTH, PITCH, barPath, place, plateHeight, xAt } from '../lib/bar';
+import { QUESTIONS } from '../lib/questions';
+import { t, type Lang } from '../lib/i18n';
+
+type Loaded = Claim & { slug: string; href: string; topic: string; area: string };
+interface Props { claims: Loaded[]; total: Counts; papers: number; lang: Lang }
+const { claims, total, papers, lang } = Astro.props;
+const s = t[lang].bar;
+const order = GRADES.map((g) => g.id);
+const label = s.strength;
+
+// Training on the left sleeve, everything outside the gym on the right, heaviest at the grip.
+const sleeve = (side: -1 | 1) =>
+  claims
+    .filter((c) => (c.area === 'training') === (side === -1))
+    .sort((a, b) => order.indexOf(a.grade) - order.indexOf(b.grade))
+    .map((c, k) => ({ ...c, side, k, x: xAt(side, k) }));
+const plates = [...sleeve(-1).reverse(), ...sleeve(1)];
+
+const questions = QUESTIONS.map((q) => {
+  const claim = claims.filter((c) => c.slug === q.slug)[q.index];
+  if (claim?.grade !== q.grade) throw new Error(`Question on ${lang}/${q.slug}: claim ${q.index} is not graded ${q.grade}`);
+  return { text: q.text[lang], answer: q.answer, plate: plates.findIndex((p) => p.href === claim.href) };
+});
+const data = {
+  plates: plates.map((p) => ({ text: p.text, href: p.href, grade: p.grade, topic: p.topic, side: p.side, k: p.k })),
+  questions,
+};
+---
+<section class="ask" data-ask data-lang={lang}>
+  <script type="application/json" data-ask-data set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+  <div class="ask-panel" aria-live="polite">
+    <p class="ask-q" data-q>{questions[0].text}</p>
+    <p class="ask-claim" data-claim hidden></p>
+    <p class="ask-src" data-src hidden><span class="plate" data-src-plate></span><span data-src-label></span><a href="#" data-src-link>{s.read}</a></p>
+  </div>
+  <div class="ask-btns">
+    <button type="button" class="ask-yes" data-answer="1">{s.yes}</button>
+    <button type="button" class="ask-no" data-answer="0">{s.no}</button>
+    <button type="button" class="ask-next" data-next hidden>{s.next}</button>
+    <ol class="ask-score" data-score role="img" aria-label="" hidden>{questions.map((q) => <li data-grade={plates[q.plate].grade}></li>)}</ol>
+  </div>
+  <div class="bar" data-bar role="slider" tabindex="0" aria-label={s.slider} aria-valuemin="1" aria-valuemax={plates.length} aria-valuenow={questions[0].plate + 1} aria-valuetext={s.untouched}>
+    {Object.entries(SHAPES).map(([name, shape]) => (
+      <svg class={`bar-${name}`} data-shape={name} viewBox={`${-shape.pad} 0 ${WIDTH + 2 * shape.pad} ${shape.height}`} aria-hidden="true">
+        <path class="bar-steel-line" d={barPath(shape)} />
+        <path class="bar-shine" d={barPath(shape)} />
+        {plates.map((p, i) => {
+          const h = plateHeight(p.grade, shape);
+          return (
+            <g data-i={i} transform={place(p.x, shape)}>
+              <g class="bar-plate" data-grade={p.grade}>
+                <rect x={-PITCH / 2} y={-h / 2} width={PITCH} height={h} rx="3" />
+                <rect class="bar-edge" x={-PITCH / 2 + 2} y={-h / 2 + 7} width="2" height={h - 14} />
+              </g>
+            </g>
+          );
+        })}
+      </svg>
+    ))}
+  </div>
+  <div class="ask-key">
+    <h1>{s.title(claims.length, papers)}</h1>
+    <ul>
+      {GRADES.map((g) => <li><Plate grade={g.id} /><span>{label[g.id]}</span><b>{total[g.id]}</b></li>)}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { mountBar } from '../scripts/loaded-bar';
+  document.querySelectorAll<HTMLElement>('[data-ask]').forEach(mountBar);
+</script>
