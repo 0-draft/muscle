@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Lights from '../components/Lights.astro';
 import VerdictWall from '../components/VerdictWall.astro';
 import Tally from '../components/Tally.astro';
-import { GRADES, addCounts, emptyCounts } from '../lib/grades';
+import { GRADES, addCounts, emptyCounts, type Grade } from '../lib/grades';
 import { href, t, type Lang } from '../lib/i18n';
 import { isoDate, knowledgeFor, paperCount } from '../lib/content';
 
@@ -14,19 +14,19 @@ const AREAS = ['training', 'nutrition', 'recovery', 'adherence'] as const;
 const rows = await knowledgeFor(lang);
 const total = rows.reduce((acc, r) => addCounts(acc, r.counts), emptyCounts());
 const claims = rows.flatMap((r) => r.claims.map((c) => ({ ...c, href: href(lang, `k/${r.slug}/#${c.id}`), slug: r.slug, topic: r.entry.data.title })));
-// Rows for the opening board, by topic and position on its page: every grade appears, and
-// both languages keep their claims in the same order.
-const PICKS: [slug: string, index: number][] = [
-  ['protein', 0],
-  ['supplements', 0],
-  ['effort-load-rest', 3],
-  ['effort-load-rest', 1],
-  ['recovery', 2],
-  ['supplements', 5],
+// Rows for the opening board, by topic and position on its page. The grade is checked, so the
+// build stops if an edit in either language moves a claim.
+const PICKS: [slug: string, index: number, grade: Grade][] = [
+  ['protein', 0, 'A'],
+  ['supplements', 0, 'A'],
+  ['effort-load-rest', 3, 'A'],
+  ['effort-load-rest', 1, 'B'],
+  ['recovery', 2, 'C'],
+  ['supplements', 5, 'D'],
 ];
-const board = PICKS.map(([slug, i]) => {
+const board = PICKS.map(([slug, i, grade]) => {
   const claim = claims.filter((c) => c.slug === slug)[i];
-  if (!claim) throw new Error(`Home board: no claim ${i} in ${lang}/${slug}`);
+  if (claim?.grade !== grade) throw new Error(`Home board: claim ${i} in ${lang}/${slug} is not graded ${grade}`);
   return claim;
 });
 const label = Object.fromEntries(GRADES.map((g) => [g.id, g.label[lang]]));
